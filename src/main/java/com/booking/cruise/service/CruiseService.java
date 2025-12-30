@@ -13,4 +13,12 @@ public interface CruiseService {
     CruisePackage getCruiseById(int id);
 
     List<CruisePackage> getAllCruises();
+
+	void saveCruise(CruisePackage cruise);
+	
+	void deleteCruise(int id);
+	
+	List<CruisePackage> getAllPackages();
 }
+
+

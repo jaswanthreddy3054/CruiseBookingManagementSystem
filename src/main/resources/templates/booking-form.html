@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Booking | Seaway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .booking-card { border: none; border-radius: 20px; overflow: hidden; }
+        
+        /* Fixed: Removed Thymeleaf logic from here */
+        .cruise-summary { 
+            background-size: cover; 
+            background-position: center; 
+            color: white; 
+            min-height: 400px;
+        }
+        
+        .form-section { background: white; padding: 40px; }
+        .cabin-option {
+            border: 2px solid #e9ecef; border-radius: 12px; padding: 15px;
+            cursor: pointer; transition: 0.3s; margin-bottom: 15px;
+        }
+        .cabin-option:hover { border-color: #0d6efd; background-color: #f8f9ff; }
+        .form-check-input:checked ~ label h6 { color: #0d6efd; }
+        .price-badge { font-size: 1.25rem; font-weight: 700; color: #0d6efd; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card booking-card shadow-lg">
+                <div class="row g-0">
+                    <div class="col-md-5 cruise-summary p-5 d-flex flex-column justify-content-end" 
+                         th:style="'background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url(' + (${cruise.imageUrl ?: '/assets/images/default.jpg'}) + '); background-size: cover; background-position: center;'">
+                        
+                        <h2 class="display-6 fw-bold" th:text="${cruise.name ?: 'Cruise Package'}">Cruise Name</h2>
+                        <p class="fs-5">
+                            <i class="bi bi-geo-alt me-2"></i> 
+                            <span th:text="${cruise.destination ?: 'Global Destination'}">Destination</span>
+                        </p>
+                        <hr class="w-25 border-white opacity-100">
+                        <div class="d-flex gap-4">
+                            <span><i class="bi bi-calendar3 me-2"></i> <span th:text="${cruise.duration ?: '0'}"></span> Days</span>
+                            <span><i class="bi bi-shield-check me-2"></i> Verified</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7 form-section">
+                        <div class="mb-4">
+                            <h3 class="fw-bold">Reserve Your Cabin</h3>
+                            <p class="text-muted">Select your preferred luxury level below.</p>
+                        </div>
+
+                        <form th:action="@{/reservations/confirm}" method="post">
+                            <input type="hidden" name="cruiseId" th:value="${cruise.id}">
+                            
+                            <label class="form-label fw-semibold mb-3">Choose Cabin Category</label>
+                            
+                            <div class="cabin-option d-flex align-items-center">
+                                <input class="form-check-input me-3" type="radio" name="cabinType" value="Standard" id="std" checked>
+                                <label class="w-100 mb-0" for="std">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">Standard Cabin</h6>
+                                            <small class="text-muted">Perfect for solo or couples</small>
+                                        </div>
+                                        <span class="price-badge">₹<span th:text="${cruise.price ?: '0.00'}"></span></span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="cabin-option d-flex align-items-center">
+                                <input class="form-check-input me-3" type="radio" name="cabinType" value="Deluxe" id="dlx">
+                                <label class="w-100 mb-0" for="dlx">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">Deluxe Suite</h6>
+                                            <small class="text-muted">Balcony view & premium service</small>
+                                        </div>
+                                        <span class="price-badge">₹<span th:text="${cruise.price != null ? cruise.price + 5000 : '5000'}"></span></span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="cabin-option d-flex align-items-center">
+                                <input class="form-check-input me-3" type="radio" name="cabinType" value="Suite" id="ste">
+                                <label class="w-100 mb-0" for="ste">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">Royal Penthouse</h6>
+                                            <small class="text-muted">Private butler & all-inclusive</small>
+                                        </div>
+                                        <span class="price-badge">₹<span th:text="${cruise.price != null ? cruise.price + 15000 : '15000'}"></span></span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="alert alert-info border-0 small mt-4">
+                                <i class="bi bi-info-circle me-2"></i> Tax and port fees will be calculated at checkout.
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill mt-3 shadow-sm">
+                                Proceed to Payment <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a th:href="@{/packages/list}" class="text-decoration-none text-muted small">
+                    <i class="bi bi-chevron-left"></i> Back to Exploration
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

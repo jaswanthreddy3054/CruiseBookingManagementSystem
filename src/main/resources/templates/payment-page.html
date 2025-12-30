@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | Seaway</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .payment-container { max-width: 900px; margin: 50px auto; }
+        .card-preview {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 15px; padding: 25px; color: white; position: relative; overflow: hidden;
+            margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .order-summary { background: white; border-radius: 15px; padding: 30px; height: 100%; border: 1px solid #edf2f7; }
+        .form-control { padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .form-control:focus { box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.15); border-color: #3182ce; }
+        .security-icons i { font-size: 2rem; color: #cbd5e0; margin-right: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container payment-container">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+                <h4 class="fw-bold mb-4">Payment Information</h4>
+                
+                <div class="card-preview">
+                    <div class="d-flex justify-content-between mb-4">
+                        <i class="bi bi-chip fs-1"></i>
+                        <i class="bi bi-wifi fs-3 rotate-90"></i>
+                    </div>
+                    <div class="fs-4 mb-4 tracking-widest">**** **** **** ****</div>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <small class="text-white-50 d-block">Card Holder</small>
+                            <span th:text="${session.user}">USER NAME</span>
+                        </div>
+                        <div>
+                            <small class="text-white-50 d-block">Expires</small>
+                            <span>MM/YY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/reservations/process-payment}" method="post">
+                    <input type="hidden" name="cruiseId" th:value="${cruise.id}">
+                    <input type="hidden" name="cabinType" th:value="${cabinType}">
+                    <input type="hidden" name="amount" th:value="${totalPrice}">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Card Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-credit-card"></i></span>
+                            <input type="text" class="form-control" placeholder="1234 5678 9101 1121" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Expiry Date</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">CVV</label>
+                            <input type="password" class="form-control" placeholder="***" required>
+                        </div>
+                    </div>
+
+                    <div class="security-icons mb-4">
+                        <i class="bi bi-shield-lock-fill text-success"></i>
+                        <i class="bi bi-vendor-visa"></i>
+                        <i class="bi bi-vendor-mastercard"></i>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-3 fw-bold">
+                        Pay ₹<span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="order-summary shadow-sm">
+                <h5 class="fw-bold mb-4">Booking Summary</h5>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Cruise</span>
+                    <span class="fw-bold" th:text="${cruise.name}">Package</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Cabin Type</span>
+                    <span class="badge bg-soft-primary text-primary" th:text="${cabinType}">Standard</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Duration</span>
+                    <span><span th:text="${cruise.duration}"></span> Days</span>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Base Fare</span>
+                    <span th:text="'₹' + ${cruise.price}"></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Cabin Upgrade</span>
+                    <span th:text="'₹' + ${totalPrice - cruise.price}"></span>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="text-muted">Taxes & Fees</span>
+                    <span>₹0.00</span>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3">
+                    <span class="fw-bold">Total Amount</span>
+                    <h4 class="mb-0 fw-bold text-primary">₹<span th:text="${totalPrice}"></span></h4>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <p class="small text-muted mb-0"><i class="bi bi-lock-fill"></i> SSL Encrypted Payment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

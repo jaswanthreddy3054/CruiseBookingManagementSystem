@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Seaway Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .stat-card { border: none; border-radius: 15px; padding: 25px; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .bg-gradient-blue { background: linear-gradient(45deg, #2c3e50, #000000); color: white; }
+        .bg-gradient-green { background: linear-gradient(45deg, #11998e, #38ef7d); color: white; }
+        .table-container { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Welcome to the Seaway Cruise Line admin panel. Manage bookings, payments, and packages with ease.</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <div class="btn-group" role="group">
+                <a th:href="@{/packages/list}" class="btn btn-dark rounded-pill px-4 me-2">Manage Packages</a>
+                <a th:if="${session.role == 'ADMIN'}" th:href="@{/packages/add}" class="btn btn-outline-primary rounded-pill px-4 me-2">Add Package</a>
+                <a th:href="@{/admin/bookings/pending}" class="btn btn-warning rounded-pill px-4 me-2 d-flex align-items-center">
+                    <i class="bi bi-hourglass-split me-1"></i> Pending Bookings
+                    <span th:if="${pendingCount > 0}" class="badge bg-danger ms-1" th:text="${pendingCount}"></span>
+                </a>
+                <a th:href="@{/admin/add-user}" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-person-plus me-1"></i> Add New Admin
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-blue shadow">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">Total Revenue</h6>
+                        <h2 class="fw-bold mb-0">₹<span th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')}"></span></h2>
+                    </div>
+                    <i class="bi bi-currency-rupee fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-green shadow">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">Active Bookings</h6>
+                        <h2 class="fw-bold mb-0" th:text="${totalBookings}">0</h2>
+                    </div>
+                    <i class="bi bi-people fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-white shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">System Status</h6>
+                        <h2 class="fw-bold mb-0 text-success">Online</h2>
+                    </div>
+                    <i class="bi bi-hdd-network fs-1 text-light"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container shadow-sm">
+        <h5 class="fw-bold mb-4">Bookings & Payments Overview</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Passenger Name</th>
+                        <th>Cruise Package</th>
+                        <th>Cabin Type</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                        <th>Payment Amount</th>
+                        <th>Payment Status</th>
+                        <th>Payment Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                
+                
+                
+                
+                
+                
+                
+                
+                <tbody>
+                    <tr th:each="res : ${reservations}">
+                        <td class="fw-bold" th:text="'#SR-' + ${res.reservationId}"></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary text-white rounded-circle p-2 me-2" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                    <span th:text="${#strings.substring(res.customer.username, 0, 1).toUpperCase()}"></span>
+                                </div>
+                                <span th:text="${res.customer.username}"></span>
+                            </div>
+                        </td>
+                        <td th:text="${res.cruise.name}"></td>
+                        <td><span class="badge bg-outline-primary text-primary border border-primary px-3" th:text="${res.cabinType}"></span></td>
+                        <td th:text="${res.bookingDate}"></td>
+                        <td>
+                            <span class="badge rounded-pill px-3 py-2"
+                                  th:classappend="${res.status.name() == 'CONFIRMED' ? 'bg-success' : (res.status.name() == 'PENDING' ? 'bg-warning' : (res.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary'))}"
+                                  th:text="${res.status}"></span>
+                        </td>
+                        <td>
+                            <span th:each="pay : ${payments}" th:if="${pay.reservation.id == res.reservationId}" th:text="${pay.paymentAmount}"></span>
+                        </td>
+                        <td>
+                            <span th:each="pay : ${payments}" th:if="${pay.reservation.id} == ${res.reservationId}" th:text="${pay.paymentStatus}"></span>
+                        </td>
+                        <td>
+                            <span th:each="pay : ${payments}" th:if="${pay.reservation.id} == ${res.reservationId}" th:text="${pay.paymentDate}"></span>
+                        </td>
+                        <td>
+                            <a th:if="${session.role == 'ADMIN'}" th:href="@{/packages/edit/{id}(id=${res.cruise.id})}" class="btn btn-sm btn-warning rounded-pill">Edit Package</a>
+                        </td>
+                    </tr>
+                </tbody>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

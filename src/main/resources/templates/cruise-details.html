@@ -1,102 +1,145 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Cruise Details | Ocean Cruise</title>
-
+    <title th:text="${cruise.name != null ? cruise.name : 'Cruise Details'} + ' | Sea Route'">Cruise Details</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
-        body { background-color: #f4f7fb; }
-        .details-card {
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-            max-width: 800px;
-            margin: auto;
+        :root { --ocean: #0077b6; --deep: #023e8a; }
+        body { background-color: #f8fafc; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        
+        /* Fixed: Header background is now handled via inline style in the body, not here */
+        .details-header { 
+            height: 450px; 
+            border-radius: 0 0 50px 50px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
         }
-        .label {
-            color: #6c757d;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        
+        .header-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.6));
+            border-radius: 0 0 50px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .value {
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: #2d3436;
+
+        .info-card { 
+            margin-top: -120px; 
+            border-radius: 35px; 
+            border: none; 
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08) !important;
         }
-        .navbar-brand {
-            font-size: 1.5rem;
+        
+        .feature-icon { 
+            width: 55px; height: 55px; 
+            background: #f0f9ff; 
+            color: var(--ocean); 
+            border-radius: 16px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .pricing-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
         }
     </style>
 </head>
-
 <body>
 
-<nav class="navbar navbar-dark bg-dark mb-5">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
-            <img src="https://cdn-icons-png.flaticon.com/512/77/77521.png" width="30" height="30" alt="Logo">
-            <span class="fw-bold">Sea Route</span>
-        </a>
+<div class="details-header" 
+     th:style="'background-image: url(' + (${cruise.imageUrl != null && !cruise.imageUrl.empty} ? ${cruise.imageUrl} : 'https://images.unsplash.com/photo-1548574505-5e239809ee19') + ');'">
+    <div class="header-overlay">
+        <h1 class="display-3 fw-bold text-white text-shadow" th:text="${cruise.name ?: 'Premium Cruise'}">Cruise Name</h1>
     </div>
-</nav>
+</div>
 
-<div class="container">
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card info-card p-4 p-md-5">
+                <div class="row g-5">
+                    
+                    <div class="col-md-7">
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                                <i class="bi bi-shield-check me-1"></i> Verified Route
+                            </span>
+                            <span class="badge bg-light text-muted border px-3 py-2 rounded-pill">
+                                <i class="bi bi-clock-history me-1"></i> 
+                                <span th:text="${cruise.duration ?: 'N/A'}"></span> Days
+                            </span>
+                        </div>
+                        
+                        <h3 class="fw-bold mb-3">Expedition Overview</h3>
+                        <p class="text-muted lead mb-5" th:text="${cruise.description ?: 'Experience luxury on the high seas with our signature cruise package, featuring world-class amenities and scenic coastal views.'}">
+                            Description placeholder...
+                        </p>
+                        
+                        <div class="row g-4">
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center gap-3 p-3 border rounded-4">
+                                    <div class="feature-icon"><i class="bi bi-geo-alt"></i></div>
+                                    <div>
+                                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Departure</small>
+                                        <strong class="fs-5" th:text="${cruise.startPoint ?: 'Main Port'}">Mumbai</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center gap-3 p-3 border rounded-4">
+                                    <div class="feature-icon"><i class="bi bi-flag"></i></div>
+                                    <div>
+                                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Destination</small>
+                                        <strong class="fs-5" th:text="${cruise.destination ?: 'Coastal Hub'}">Goa</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-    <div class="card details-card p-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold m-0">Cruise Package Details</h3>
-            <span class="badge p-2 px-3"
-                  th:text="${cruisePackage.status}"
-                  th:classappend="${cruisePackage.status.name() == 'AVAILABLE'} ? 'bg-success' : 'bg-danger'">
-            </span>
-        </div>
+                    <div class="col-md-5">
+                        <div class="pricing-box p-4 text-center sticky-top" style="top: 100px;">
+                            <p class="text-muted mb-1 fw-semibold">All-Inclusive Price</p>
+                            <h2 class="display-4 fw-bold text-primary mb-4">
+                                ₹<span th:text="${cruise.price ?: '0'}">0</span>
+                            </h2>
+                            
+                            <hr class="my-4 opacity-50">
+                            
+                            <ul class="list-unstyled text-start mb-4 small">
+                                <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i> Luxury Accommodation</li>
+                                <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i> All Meals Included</li>
+                                <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i> 24/7 Concierge Service</li>
+                            </ul>
 
-        <hr class="mb-4">
+                            <a th:href="@{/reservations/book(cruiseId=${cruise.id})}"
+                               class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 mb-3 shadow-sm">
+                                Confirm Booking
+                            </a>
 
-        <div class="row mb-4">
-            <div class="col-md-4 label">Cruise Name</div>
-            <div class="col-md-8 value" th:text="${cruisePackage.cruiseName}"></div>
-        </div>
+                            <a th:href="@{'/itineraries/list/' + ${cruise.id}}"
+                               class="btn btn-outline-info w-100 rounded-pill fw-bold py-3 mb-3 shadow-sm">
+                                <i class="bi bi-list-task me-1"></i> View / Manage Itinerary
+                            </a>
 
-        <div class="row mb-4">
-            <div class="col-md-4 label">Destination</div>
-            <div class="col-md-8 value" th:text="${cruisePackage.destination}"></div>
-        </div>
-
-        <div class="row mb-4">
-            <div class="col-md-4 label">Duration</div>
-            <div class="col-md-8 value">
-                <span th:text="${cruisePackage.duration}"></span> Days
+                            <a th:href="@{/packages/list}" class="btn btn-link text-decoration-none text-muted small">
+                                <i class="bi bi-arrow-left me-1"></i> Browse more packages
+                            </a>
+                        </div>
+                    </div>
+                    
+                </div>
             </div>
-        </div>
-
-        <div class="row mb-4">
-            <div class="col-md-4 label">Price per Person</div>
-            <div class="col-md-8 value text-primary">
-                ₹ <span th:text="${cruisePackage.price}"></span>
-            </div>
-        </div>
-
-        <div class="mt-5 pt-3 border-top">
-            
-            <a th:if="${cruisePackage.status.name() == 'AVAILABLE'}"
-               th:href="@{/cruise/book/{id}(id=${cruisePackage.cruiseId})}"
-               class="btn btn-success btn-lg me-2 px-4">
-               Book Now
-            </a>
-
-            <a th:if="${session.role != null and #strings.toLowerCase(session.role) == 'admin'}"
-               th:href="@{/cruise/edit/{id}(id=${cruisePackage.cruiseId})}"
-               class="btn btn-primary btn-lg me-2 px-4">
-               Edit Package
-            </a>
-
-            <a th:href="@{/cruise/list}"
-               class="btn btn-outline-secondary btn-lg px-4">
-               Back to List
-            </a>
         </div>
     </div>
 </div>

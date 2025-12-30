@@ -1,91 +1,42 @@
-
 package com.booking.cruise.service;
 
 import com.booking.cruise.entity.Role;
 import com.booking.cruise.entity.User;
 import com.booking.cruise.repository.UserRepository;
 import com.booking.cruise.dto.RegisterUserDto;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
-
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
 
     public AuthService(UserRepository userRepository) {
         this.userRepository = userRepository;
+        this.passwordEncoder = new BCryptPasswordEncoder(); // Initialize encoder
     }
 
-    // Registration (Plain text password)
     public void register(RegisterUserDto dto) {
-
-        // Username already exists?
-        if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new IllegalArgumentException("Username already exists");
-        }
-
-        // Email already exists?
-        if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
-        }
-
-        // Password & confirmPassword match?
-        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
-            throw new IllegalArgumentException("Passwords do not match");
-        }
-
-        // Create new user object
+        if (userRepository.existsByUsername(dto.getUsername())) 
+            throw new RuntimeException("Username taken");
+        
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
-        user.setPassword(dto.getPassword());    // plain password (your choice)
-
-        // Convert role string to ENUM
-        Role role = Role.valueOf(dto.getRole());
-        user.setRole(role);
-
-        // Save to DB
+        
+        // REAL WORLD: Hash the password before saving
+        String hashedPassword = passwordEncoder.encode(dto.getPassword());
+        user.setPassword(hashedPassword);
+        
+        user.setRole(Role.valueOf(dto.getRole().toUpperCase()));
         userRepository.save(user);
     }
 
-    // Login check (plain text)
-//    public boolean login(String username, String password) {
-//
-//        return userRepository.findByUsername(username)
-//                .map(user -> user.getPassword().equals(password))
-//                .orElse(false);
-//    }
-    
-    
-// // Update the method signature to include role
-    public boolean login(String username, String password, String selectedRole) {
+    public boolean login(String username, String password, String role) {
         return userRepository.findByUsername(username)
-                .map(user -> {
-                    // 1. Check if password matches
-                    boolean passwordMatch = user.getPassword().equals(password);
-                    
-                    // 2. Check if the database role matches the dropdown role
-                    // .name() converts the Enum to "CUSTOMER", "ADMIN", etc.
-                    boolean roleMatch = user.getRole().name().equals(selectedRole);
-                    
-                    return passwordMatch && roleMatch;
-                })
+                .map(u -> passwordEncoder.matches(password, u.getPassword()) && 
+                          u.getRole().name().equalsIgnoreCase(role))
                 .orElse(false);
     }
-    
-    
-//    public void login(String username, String password, String role) {
-//        User user = userRepository.findByUsername(username)
-//                .orElseThrow(() -> new RuntimeException("Username does not exist."));
-//
-//        if (!user.getPassword().equals(password)) {
-//            throw new RuntimeException("Incorrect password. Please try again.");
-//        }
-//
-//        if (!user.getRole().name().equals(role)) {
-//            throw new RuntimeException("Role mismatch. You are registered as " + user.getRole());
-//        }
-//    }
-    
-
 }

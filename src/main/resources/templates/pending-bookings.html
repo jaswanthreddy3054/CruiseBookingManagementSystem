@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Pending Bookings</title>
+    <link rel="stylesheet" th:href="@{/assets/css/styles.css}" />
+</head>
+<body>
+    <h2>Pending Bookings</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Cruise</th>
+                <th>Cabin Type</th>
+                <th>Booking Date</th>
+                <th>Payment Amount</th>
+                <th>Payment Status</th>
+                <th>Payment Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="reservation : ${pendingReservations}">
+                <td th:text="${reservation.id}"></td>
+                <td th:text="${reservation.customer.username}"></td>
+                <td th:text="${reservation.cruise.name}"></td>
+                <td th:text="${reservation.cabinType}"></td>
+                <td th:text="${reservation.bookingDate}"></td>
+                <td th:text="${#lists.find(payments, p -> p.reservation.id == reservation.id)?.paymentAmount}"></td>
+                <td th:text="${#lists.find(payments, p -> p.reservation.id == reservation.id)?.paymentStatus}"></td>
+                <td th:text="${#lists.find(payments, p -> p.reservation.id == reservation.id)?.paymentDate}"></td>
+                <td>
+                    <form th:action="@{/admin/bookings/approve}" method="post" style="display:inline">
+                        <input type="hidden" name="id" th:value="${reservation.id}" />
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill">Approve</button>
+                    </form>
+                    <form th:action="@{/admin/bookings/reject}" method="post" style="display:inline">
+                        <input type="hidden" name="id" th:value="${reservation.id}" />
+                        <button type="submit" class="btn btn-danger btn-sm rounded-pill">Reject</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <a th:href="@{/admin/dashboard}">Back to Dashboard</a>
+</body>
+</html>
