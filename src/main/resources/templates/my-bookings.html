@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Voyages | Seaway</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --primary: #0a9396; --primary-dark: #005f73; }
+        body { background-color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* Header Style (Matches Cruise List) */
+        .page-header { background: linear-gradient(135deg, #0E2954 0%, #1F6E8C 100%); padding: 4rem 0; color: white; margin-bottom: 2rem; }
+        
+        /* Card Styles */
+        .booking-card { border: none; border-radius: 20px; transition: all 0.3s ease; background: white; border: 1px solid #e2e8f0; }
+        .booking-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-color: var(--primary); }
+        
+        /* Status Badges */
+        .status-badge { font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 700; padding: 8px 16px; border-radius: 30px; }
+        .status-CONFIRMED { background-color: #d1fae5; color: #065f46; }
+        .status-PENDING { background-color: #fff7ed; color: #9a3412; }
+        .status-CANCELLED { background-color: #fef2f2; color: #991b1b; }
+        .status-COMPLETED { background-color: #eff6ff; color: #1e40af; }
+
+        .object-fit-cover { object-fit: cover; }
+        
+        /* Empty State */
+        .empty-state-icon { font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+ 
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <header class="page-header text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">My Voyages</h1>
+            <p class="lead opacity-75">Manage your upcoming adventures and view booking history.</p>
+        </div>
+    </header>
+
+    <div class="container pb-5 flex-grow-1">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-secondary mb-0">Booking History</h4>
+            <a th:href="@{/packages/list}" class="btn btn-primary rounded-pill px-4 fw-bold">
+                <i class="bi bi-plus-lg me-1"></i> Book New Cruise
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(bookings)}" class="text-center py-5 bg-white rounded-4 shadow-sm border">
+            <i class="bi bi-compass empty-state-icon d-block"></i>
+            <h4 class="fw-bold text-dark">No voyages found yet</h4>
+            <p class="text-muted mb-4">The ocean is calling! Choose your first destination today.</p>
+            <a th:href="@{/packages/list}" class="btn btn-outline-primary rounded-pill px-4">Browse Packages</a>
+        </div>
+
+        <div th:each="booking : ${bookings}" class="card booking-card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-2">
+                        <img th:src="@{${booking.cruise != null and booking.cruise.imageUrl != null ? booking.cruise.imageUrl : 'https://placehold.co/600x400?text=No+Image'}}"
+                             class="img-fluid rounded-4 object-fit-cover shadow-sm"
+                             alt="Cruise Image"
+                             style="width: 100%; height: 100px;">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <h5 class="fw-bold mb-1 text-dark" th:text="${booking.cruise.name}">Cruise Name</h5>
+                        <div class="text-muted small">
+                            <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                            <span th:text="${booking.cruise.destination}">Destination</span>
+                        </div>
+                        <div class="text-muted small mt-1">
+                             <i class="bi bi-calendar3 me-1"></i> Booked: <span th:text="${booking.bookingDate}">Date</span>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-2 text-md-center">
+                        <span class="small text-uppercase text-muted fw-bold d-block mb-1">Cabin Class</span>
+                        <span class="fw-bold text-dark" th:text="${booking.cabinType}">Standard</span>
+                    </div>
+                    
+                    <div class="col-md-2 text-md-center">
+                        <span class="small text-uppercase text-muted fw-bold d-block mb-2">Status</span>
+                        <span class="status-badge" 
+                              th:classappend="'status-' + ${booking.status}" 
+                              th:text="${booking.status}">Confirmed</span>
+                    </div>
+                    
+                    <div class="col-md-2 text-md-end">
+                        <div class="d-grid gap-2 d-md-block">
+                            <a th:href="@{/packages/details/{id}(id=${booking.cruise.id})}" 
+                               class="btn btn-outline-dark btn-sm rounded-pill w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{fragments :: footer}"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

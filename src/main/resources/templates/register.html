@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Account | Sea Route</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background-color: #e0f2f1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            max-width: 820px;
+            width: 100%;
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            transform: scale(0.95);
+        }
+
+        .form-section {
+            padding: 35px 45px;
+        }
+
+        .brand-name {
+            color: #009688;
+            font-weight: 800;
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .visual-panel {
+            background-color: #4db6ac;
+            background-image: linear-gradient(135deg, #4db6ac 0%, #00796b 100%);
+            color: white;
+            padding: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .visual-panel h2 {
+            font-weight: 700;
+            font-size: 1.35rem;
+            line-height: 1.3;
+            margin-bottom: 15px;
+        }
+
+        .visual-panel img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            object-fit: cover;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 3px;
+        }
+
+        .form-control, .form-select {
+            font-size: 0.9rem;
+            border: 1.5px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background-color: #fff;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #009688;
+            box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.1);
+        }
+
+        .btn-register {
+            background-color: #009688;
+            border: none;
+            padding: 10px;
+            font-weight: 600;
+            margin-top: 15px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-register:hover {
+            background-color: #00796b;
+            transform: translateY(-1px);
+        }
+        
+        .field-error {
+            color: #dc3545;
+            font-size: 0.8rem;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+        
+        /* Tooltip style for password requirements */
+        .password-hint {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .form-card { transform: scale(1); max-width: 100%; }
+            .visual-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card form-card shadow-lg">
+        <div class="row g-0">
+            <div class="col-md-6">
+                <div class="form-section">
+                    <div class="brand-name">Sea Route!</div>
+                    <h5 class="fw-bold mb-3" style="color: #333;">Create Account</h5>
+                    
+                    <div th:if="${passwordError}" class="alert alert-danger alert-dismissible fade show small py-2 mb-3" role="alert">
+                         <i class="bi bi-x-circle-fill me-1"></i>
+                         <span th:text="${passwordError}"></span>
+                         <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    
+                    <form th:action="@{/register}" method="post" th:object="${user}">
+                        <div class="mb-2">
+                            <label class="form-label">Username</label>
+                            <input type="text" th:field="*{username}" class="form-control" placeholder="Enter username" required>
+                            <div th:if="${usernameError}" class="field-error" th:text="${usernameError}"></div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" th:field="*{email}" class="form-control" placeholder="name@example.com" required>
+                            <div th:if="${emailError}" class="field-error" th:text="${emailError}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label">Password</label>
+                                <input type="password" 
+                                       th:field="*{password}" 
+                                       class="form-control" 
+                                       placeholder="••••••••" 
+                                       pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                       title="Must contain at least one number and one uppercase and lowercase letter, and at least 8 or more characters"
+                                       required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Confirm</label>
+                                <input type="password" name="confirmPassword" class="form-control" placeholder="••••••••" required>
+                            </div>
+                            <div class="col-12 password-hint">
+                                Must be 8+ chars with 1 uppercase, 1 lowercase & 1 number.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Account Type</label>
+                            <select name="role" class="form-select" required>
+                                <option value="CUSTOMER" selected>Customer</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-register w-100 text-white">
+                            Register Now
+                        </button>
+                    </form>
+
+                    <div class="mt-3 text-center small">
+                        Already have an account?
+                        <a th:href="@{/login}" class="text-decoration-none fw-bold" style="color: #009688;">Login here</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 visual-panel">
+                <h2>Book your next adventure and explore the seas!</h2>
+                
+                <img id="register-img"
+                     src="https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&q=80&w=800"
+                     th:data-local-src="@{/assets/images/register-visual.jpg}"
+                     alt="Cruise Adventure"
+                     class="img-fluid"
+                     onerror="this.src=this.getAttribute('data-local-src'); this.onerror=null;">
+                
+                <p class="mt-3 text-white-50 small">
+                    Unlock exclusive cruise deals and unforgettable voyages.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            var img = document.getElementById('register-img');
+            // If image fails to load or width is 0, swap to local backup
+            if (!img.complete || img.naturalWidth === 0) {
+                var localSrc = img.getAttribute('data-local-src');
+                if(localSrc) img.src = localSrc;
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

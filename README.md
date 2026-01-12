@@ -1,1 +1,2 @@
-"# CruiseBookingManagement" 
+# cruise_management
+Training project

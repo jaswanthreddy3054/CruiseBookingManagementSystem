@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Voyage | Seaway Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root { --primary: #0a9396; --dark: #001219; }
+        body { background: #f0f2f5; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .admin-card { border: none; border-radius: 24px; background: white; box-shadow: 0 20px 40px rgba(0,0,0,0.05); overflow: hidden; }
+        .gradient-sidebar { background: linear-gradient(135deg, var(--dark) 0%, #005f73 100%); color: white; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
+        .form-label { font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control { border-radius: 12px; padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; }
+        .form-control:focus { background: white; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(10, 147, 150, 0.1); }
+        .btn-update { background: var(--primary); color: white; border: none; padding: 14px 28px; border-radius: 14px; font-weight: 700; width: 100%; transition: 0.3s; }
+        .btn-update:hover { background: #005f73; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(10, 147, 150, 0.2); }
+        .current-img-preview { width: 100%; height: 180px; object-fit: cover; border-radius: 18px; margin-bottom: 20px; border: 4px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card admin-card" th:object="${cruisePackage}">
+                <div class="row g-0">
+                    <div class="col-lg-4 gradient-sidebar">
+                        <div>
+                            <div class="mb-4"><i class="bi bi-tsunami fs-1"></i></div>
+                            <h2 class="fw-bold mb-3">Update Voyage</h2>
+                            <div th:if="*{imageUrl != null}">
+                                <img th:src="*{imageUrl}" id="mainPreview" class="current-img-preview">
+                            </div>
+                        </div>
+                        <div class="pt-4 border-top border-white border-opacity-10">
+                            <a th:href="@{/packages/list}" class="text-white text-decoration-none small">
+                                <i class="bi bi-arrow-left me-2"></i> Back to Fleet List
+                            </a>
+                        </div>
+                    </div>
+ 
+                    <div class="col-lg-8 p-4 p-md-5">
+                        <form th:action="@{/packages/update}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" th:field="*{id}"/>
+                            <input type="hidden" th:field="*{imageUrl}"/>
+ 
+                            <div class="row g-4">
+                                <div class="col-md-12">
+                                    <label class="form-label">Cruise Name</label>
+                                    <input type="text" class="form-control" th:field="*{name}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Starting Point</label>
+                                    <input type="text" class="form-control" th:field="*{startPoint}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Destination</label>
+                                    <input type="text" class="form-control" th:field="*{destination}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Price (INR)</label>
+                                    <input type="number" class="form-control" th:field="*{price}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select form-control" th:field="*{status}">
+                                        <option value="AVAILABLE">Available</option>
+                                        <option value="SOLD_OUT">Sold Out</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+								    <label class="form-label"><i class="bi bi-calendar-event me-2"></i>Sailing Start</label>
+								    <input type="date" class="form-control" 
+								           id="startDate" name="startDate"
+								           th:value="${cruisePackage.startDate != null ? #temporals.format(cruisePackage.startDate, 'yyyy-MM-dd') : ''}" 
+								           required>
+								</div>
+								
+								<div class="col-md-6">
+								    <label class="form-label"><i class="bi bi-calendar-check me-2"></i>Sailing End</label>
+								    <input type="date" class="form-control" 
+								           id="endDate" name="endDate"
+								           th:value="${cruisePackage.endDate != null ? #temporals.format(cruisePackage.endDate, 'yyyy-MM-dd') : ''}" 
+								           required>
+								</div>
+								
+                                <div class="col-md-12">
+                                    <label class="form-label">Update Image</label>
+                                    <input type="file" name="imageFile" id="imageInput" class="form-control" accept="image/*">
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <button type="submit" class="btn-update">Update Voyage Details</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('imageInput').onchange = evt => {
+        const [file] = document.getElementById('imageInput').files;
+        if (file) document.getElementById('mainPreview').src = URL.createObjectURL(file);
+    }
+</script>
+</body>
+</html>

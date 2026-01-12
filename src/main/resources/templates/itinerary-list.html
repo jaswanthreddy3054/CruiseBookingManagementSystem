@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cruise Itinerary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Outfit', sans-serif; }
+        
+        /* Header styling */
+        .hero-banner {
+            background: #001219; color: white; padding: 60px 0;
+            border-bottom: 5px solid #005f73; margin-bottom: 50px;
+        }
+ 
+        /* Timeline Container */
+        .timeline-wrapper { position: relative; max-width: 1000px; margin: 0 auto; padding: 20px 0; }
+ 
+        /* The vertical line */
+        .timeline-wrapper::after {
+            content: ''; position: absolute; width: 2px; background: #e2e8f0;
+            top: 0; bottom: 0; left: 50%; margin-left: -1px;
+        }
+ 
+        /* Itinerary Item */
+        .itinerary-item {
+            padding: 10px 40px; position: relative; background-color: inherit; width: 50%;
+        }
+ 
+        /* Dots on the timeline */
+        .itinerary-item::after {
+            content: ''; position: absolute; width: 16px; height: 16px;
+            right: -8px; background-color: white; border: 3px solid #005f73;
+            top: 15px; border-radius: 50%; z-index: 1;
+        }
+ 
+        .left { left: 0; text-align: right; }
+        .right { left: 50%; text-align: left; }
+        .right::after { left: -8px; }
+ 
+        /* Content Card */
+        .content-card {
+            padding: 25px; background: white; border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .content-card:hover { transform: scale(1.02); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+ 
+        .day-num { color: #005f73; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; }
+        .activity-text { font-size: 1.1rem; color: #334155; margin: 10px 0; line-height: 1.6; }
+ 
+        /* Admin Buttons */
+        .admin-link { font-size: 0.8rem; text-decoration: none; font-weight: 600; margin: 0 5px; color: #94a3b8; }
+        .admin-link:hover { color: #005f73; }
+ 
+        @media screen and (max-width: 768px) {
+            .timeline-wrapper::after { left: 31px; }
+            .itinerary-item { width: 100%; padding-left: 70px; padding-right: 25px; text-align: left; }
+            .itinerary-item::after { left: 22px; }
+            .right { left: 0%; }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="hero-banner text-center">
+    <div class="container">
+        <h1 class="display-4 fw-800" th:text="${cruise.name}">Viking Serenity</h1>
+        <p class="opacity-75">A Day-by-Day Map of Your Voyage</p>
+        <a th:if="${session.role == 'ADMIN'}" th:href="@{'/itineraries/add/' + ${cruiseId}}" class="btn btn-outline-light rounded-pill px-4 mt-2">
+            <i class="bi bi-plus-lg"></i> Add New Day
+        </a>
+    </div>
+</div>
+ 
+<div class="container pb-5">
+    <div class="timeline-wrapper">
+        
+        <div th:each="it, stat : ${itineraries}"
+             class="itinerary-item"
+             th:classappend="${stat.index % 2 == 0 ? 'left' : 'right'}">
+            
+            <div class="content-card">
+                <span class="day-num">Day <span th:text="${it.dayNumber}">1</span></span>
+                <p class="activity-text" th:text="${it.activityDescription}">
+                    Morning arrival at the harbor followed by a guided historical tour.
+                </p>
+                
+                <div th:if="${session.role == 'ADMIN'}" class="mt-2">
+                    <hr class="my-2 opacity-25">
+                    <a th:href="@{'/itineraries/edit/' + ${it.itineraryId}}" class="admin-link">EDIT</a>
+                    <a th:href="@{'/itineraries/delete/' + ${it.itineraryId}}" class="admin-link text-danger"
+                       onclick="return confirm('Delete this day?')">DELETE</a>
+                </div>
+            </div>
+        </div>
+ 
+    </div>
+ 
+    <div class="text-center mt-5">
+        <a th:href="@{'/packages/details/' + ${cruiseId}}" class="btn btn-link text-dark text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Back to Packages
+        </a>
+    </div>
+</div>
+ 
+</body>
+</html>

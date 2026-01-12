@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | Seaway</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .payment-container { max-width: 900px; margin: 50px auto; }
+        
+        /* Real-World Credit Card Look */
+        .card-preview {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 16px; 
+            padding: 25px; 
+            color: white; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Simulating the shiny EMV Chip */
+        .chip {
+            width: 50px; height: 35px;
+            background: linear-gradient(135deg, #fcd34d 0%, #d97706 100%);
+            border-radius: 6px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
+        }
+        
+        .chip::after {
+            content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .form-control { 
+            padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 1rem;
+        }
+        .form-control:focus { 
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15); border-color: #0d6efd; 
+        }
+        
+        .order-summary { 
+            background: white; border-radius: 16px; padding: 30px; border: 1px solid #e2e8f0; height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container payment-container">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">Payment Details</h4>
+                    
+                </div>
+                
+                <div class="card-preview">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="chip"></div>
+                        <i class="bi bi-wifi fs-3 text-white-50"></i>
+                    </div>
+                    <div class="fs-3 mb-4 font-monospace tracking-widest" id="preview-number">**** **** **** ****</div>
+                    <div class="d-flex justify-content-between text-uppercase small">
+                        <div>
+                            <span class="text-white-50 d-block" style="font-size: 0.7rem;">Card Holder</span>
+                            <span id="preview-name" class="fw-bold">YOUR NAME</span>
+                        </div>
+                        <div>
+                            <span class="text-white-50 d-block" style="font-size: 0.7rem;">Expires</span>
+                            <span id="preview-expiry">MM/YY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/reservations/process-payment}" method="post" id="payment-form">
+                    <input type="hidden" name="reservationId" th:value="${reservationId}">
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary small text-uppercase">Card Holder Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input type="text" name="cardHolderName" id="cardHolderName"
+                                   class="form-control" 
+                                   placeholder="Enter name on card" 
+                                   autocomplete="cc-name" 
+                                   oninput="updateCardPreview()"
+                                   required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary small text-uppercase">Card Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-credit-card"></i></span>
+                            <input type="text" name="cardNumber" id="cardNumber"
+                                   class="form-control font-monospace" 
+                                   placeholder="0000 0000 0000 0000" 
+                                   autocomplete="cc-number" 
+                                   inputmode="numeric" 
+                                   maxlength="19"
+                                   oninput="formatCardNumber(this)"
+                                   required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">Expiration</label>
+                            <input type="text" name="expiryDate" id="expiryDate"
+                                   class="form-control text-center" 
+                                   placeholder="MM/YY" 
+                                   autocomplete="cc-exp" 
+                                   maxlength="5"
+                                   oninput="updateCardPreview()"
+                                   required>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">CVV / CVC</label>
+                            <div class="input-group">
+                                <input type="password" name="cvv" 
+                                       class="form-control text-center" 
+                                       placeholder="123" 
+                                       autocomplete="cc-csc" 
+                                       inputmode="numeric" 
+                                       maxlength="4"
+                                       required>
+                                
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm mt-2">
+                        <i class="bi bi-shield-lock-fill me-2"></i> Pay ₹<span th:text="${totalPrice}"></span> Now
+                    </button>
+                    
+                    <p class="text-center text-muted mt-3 small">
+                        <i class="bi bi-info-circle"></i> Your payment details are processed securely.
+                    </p>
+                </form>     
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="order-summary shadow-sm">
+                <h5 class="fw-bold mb-4">Booking Summary</h5>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Cruise Name</span>
+                    <span class="fw-bold" th:text="${cruise.name}">Cruise Name</span>
+                    
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Starting Point</span>
+                    <span class="fw-bold" th:text="${cruise.startPoint}">Starting Point</span>
+                    
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                   <span class="text-muted">Destination </span>
+                    <span class="fw-bold" th:text="${cruise.destination}"> Destination</span>
+                    
+                </div>
+                    
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Cabin Class</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" th:text="${cabinType}">Standard</span>
+                </div>
+                <hr class="my-4 opacity-50">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Total Due</span>
+                    <span class="fs-4 fw-bold text-primary">₹<span th:text="${totalPrice}"></span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // 1. Function to format Card Number with spaces (1234 5678...)
+    function formatCardNumber(input) {
+        // Remove all non-digits
+        let value = input.value.replace(/\D/g, '');
+        // Add space every 4 digits
+        let formattedValue = '';
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) {
+                formattedValue += ' ';
+            }
+            formattedValue += value[i];
+        }
+        input.value = formattedValue;
+        updateCardPreview();
+    }
+
+    // 2. Function to update the Visual Card Preview
+    function updateCardPreview() {
+        const nameInput = document.getElementById('cardHolderName').value;
+        const numberInput = document.getElementById('cardNumber').value;
+        const expiryInput = document.getElementById('expiryDate').value;
+
+        // Update Name (Default to 'YOUR NAME' if empty)
+        document.getElementById('preview-name').innerText = nameInput.toUpperCase() || 'YOUR NAME';
+
+        // Update Number (Default to asterisks if empty)
+        document.getElementById('preview-number').innerText = numberInput || '**** **** **** ****';
+
+        // Update Expiry (Default to 'MM/YY' if empty)
+        document.getElementById('preview-expiry').innerText = expiryInput || 'MM/YY';
+    }
+</script>
+
+</body>
+</html>

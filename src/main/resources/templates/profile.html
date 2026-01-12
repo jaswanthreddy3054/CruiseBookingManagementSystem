@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${user.username} + ' | Profile'">Profile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root { 
+            --primary: #0a9396; 
+            --primary-dark: #005f73;
+            --glass-surface: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 234, 254) 90%);
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .glass-card {
+            display: flex;
+            width: 100%;
+            max-width: 900px;
+            height: 550px;
+            background: var(--glass-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .visual-side {
+            width: 40%;
+            background: linear-gradient(135deg, #0E2954 0%, #1F6E8C 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .visual-side::before {
+            content: ''; position: absolute; top: -50px; left: -50px;
+            width: 200px; height: 200px; background: rgba(255,255,255,0.1);
+            border-radius: 50%; pointer-events: none;
+        }
+
+        .avatar-lg {
+            width: 110px; height: 110px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            font-size: 3rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .role-pill {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px 16px; border-radius: 20px;
+            font-size: 0.7rem; letter-spacing: 1px;
+            text-transform: uppercase; font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .form-side {
+            width: 60%;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-floating > .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background-color: transparent;
+        }
+        
+        .form-floating > .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(10, 147, 150, 0.1);
+        }
+
+        .form-floating > label { color: #94a3b8; font-size: 0.9rem; }
+
+        .locked-field {
+            background-color: #f8fafc !important;
+            border-color: #f1f5f9 !important;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .btn-update {
+            background: var(--primary); color: white;
+            padding: 16px; border-radius: 12px;
+            font-weight: 600; width: 100%; border: none;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+        .btn-update:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(10, 147, 150, 0.15);
+        }
+
+        .form-control:valid { border-color: #cbd5e1; }
+        .form-control:invalid:not(:placeholder-shown) { border-color: #ef4444; background-image: none; }
+
+        @media (max-width: 992px) {
+            body { overflow: auto; height: auto; }
+            .glass-card { flex-direction: column; height: auto; border-radius: 20px; }
+            .visual-side, .form-side { width: 100%; padding: 40px 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="profile-wrapper">
+        <div class="glass-card">
+            
+            <div class="visual-side">
+                <div class="avatar-lg" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">A</div>
+                <h2 class="fw-bold m-0" th:text="${user.username}">User Name</h2>
+                <div class="role-pill" th:text="${user.role}">PASSENGER</div>
+                
+                <div class="mt-4 pt-4 border-top border-white border-opacity-25 w-100">
+                    <div class="d-flex justify-content-center gap-4 text-white-50 small">
+                        <span><i class="bi bi-shield-check me-1"></i> Verified</span>
+                        <span><i class="bi bi-geo-alt me-1"></i> India</span>
+                    </div>
+                </div>
+
+                <div class="mt-auto w-100">
+                    <a th:href="@{/logout}" class="btn btn-sm btn-outline-light rounded-pill px-4 border-2 fw-bold text-uppercase" style="letter-spacing: 1px;">
+                        Sign Out
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-side">
+                
+                <div class="mb-4">
+                    <h3 class="fw-bold text-dark mb-1">Account Settings</h3>
+                    <p class="text-muted small">Update your contact information.</p>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success border-0 bg-success-subtle text-success d-flex align-items-center rounded-3 py-2 mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <small th:text="${success}" class="fw-bold">Updated!</small>
+                </div>
+
+                <form th:action="@{/profile/update}" method="post">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control locked-field" id="uName" th:value="${user.username}" readonly>
+                                <label for="uName"><i class="bi bi-person me-1"></i> Username</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control locked-field" id="uRole" th:value="${user.role}" readonly>
+                                <label for="uRole"><i class="bi bi-award me-1"></i> Account Type</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="email" name="email" class="form-control" id="email" 
+                                       th:value="${user.email}" 
+                                       placeholder="name@example.com"
+                                       pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
+                                       title="Please enter a valid email address (e.g., user@example.com)"
+                                       required>
+                                <label for="email"><i class="bi bi-envelope me-1"></i> Email Address</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input type="tel" name="phone" class="form-control" id="phone" 
+                                       th:value="${user.phone}" 
+                                       placeholder="9876543210"
+                                       pattern="\d{10}"
+                                       maxlength="10"
+                                       minlength="10"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                       title="Please enter exactly 10 digits (0-9)"
+                                       required>
+                                <label for="phone"><i class="bi bi-telephone me-1"></i> Phone (10 Digits)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-update">
+                        Save Changes
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    </head>
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg sticky-top navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+        <span class="fw-bold fs-4" style="color: #0E2954;">Seaway<span style="color:#0a9396">.</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+          <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-center gap-3">
+          <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/packages/list}">Destinations</a></li>
+          
+          <li class="nav-item" th:if="${session.user != null}">
+              <a class="nav-link" th:href="@{/reservations/my-bookings}">My Bookings</a>
+          </li>
+
+          <li class="nav-item" th:if="${session.role == 'CUSTOMER'}">
+              <a class="nav-link" th:href="@{/my-support}">My Tickets</a>
+          </li>
+
+          <li class="nav-item dropdown" th:if="${session.role == 'ADMIN'}">
+             <a class="nav-link dropdown-toggle text-primary fw-bold" href="#" data-bs-toggle="dropdown">
+                <i class="bi bi-shield-lock-fill"></i> Admin
+             </a>
+             <ul class="dropdown-menu shadow border-0 rounded-3">
+                <li><a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" th:href="@{/admin/support/list}"><i class="bi bi-ticket-detailed me-2"></i>Raised Tickets</a></li>
+                <li><a class="dropdown-item" th:href="@{/admin/feedbacks}"><i class="bi bi-chat-quote me-2"></i>Feedbacks</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-primary" th:href="@{/admin/register}"><i class="bi bi-person-plus me-2"></i>Add Staff</a></li>
+             </ul>
+          </li>
+
+          <li class="nav-item" th:if="${session.user == null}">
+              <a class="btn btn-outline-primary rounded-pill px-4 btn-sm" th:href="@{/login}">Log In</a>
+          </li>
+          
+          <li class="nav-item dropdown" th:if="${session.user != null}">
+              <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                  <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                       style="width:35px; height:35px;" th:text="${#strings.substring(session.user, 0, 1).toUpperCase()}">U</div>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                  <li><a class="dropdown-item" th:href="@{/profile}">Profile</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item text-danger" th:href="@{/logout}">Logout</a></li>
+              </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="py-5 text-center text-muted small border-top bg-white mt-5">
+    <p class="mb-0">© 2026 Seaway Inc. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

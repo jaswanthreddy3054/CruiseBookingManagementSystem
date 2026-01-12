@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${cruise.name ?: 'Cruise Details'} + ' | Seaway'">Cruise Details</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --primary: #0a9396;
+            --primary-dark: #005f73;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #0E2954;
+        }
+        
+        body, html { 
+            height: 100vh; 
+            margin: 0; 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            overflow: hidden; 
+        }
+
+        .main-container {
+            display: flex; 
+            height: calc(100vh - 76px); 
+            width: 100vw; 
+            padding: 20px; 
+            gap: 20px;
+        }
+
+        /* --- LEFT: VISUAL SECTION --- */
+        .visual-frame {
+            flex: 1.4; 
+            position: relative; 
+            border-radius: 30px; 
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+
+        .main-img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        .visual-frame.sold-out .main-img { filter: grayscale(100%); }
+        
+        .sold-out-badge-large {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8); color: white; padding: 15px 40px;
+            font-weight: 800; font-size: 2rem; border: 3px solid white;
+            text-transform: uppercase; letter-spacing: 4px; z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .image-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0; padding: 40px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            color: white;
+        }
+
+        /* --- RIGHT: DETAILS SECTION --- */
+        .details-frame {
+            flex: 1; 
+            background: var(--glass-bg); 
+            border-radius: 30px; 
+            padding: 35px;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between;
+            border: 1px solid white; 
+            position: relative;
+            height: 100%;
+            overflow-y: auto; 
+        }
+
+        .card-nav { 
+            display: flex; gap: 10px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; 
+        }
+        
+        .badge-voyage {
+            background: #e0f2fe; color: var(--primary);
+            padding: 6px 12px; border-radius: 10px; font-weight: 700; font-size: 0.7rem;
+            letter-spacing: 1px; white-space: nowrap;
+        }
+
+        .admin-btn-circle {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: white; border: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            color: #333; transition: 0.2s; text-decoration: none; font-size: 0.9rem;
+        }
+        .admin-btn-circle:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .admin-btn-delete:hover { background: #ef4444; border-color: #ef4444; }
+
+        .date-strip {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px;
+            padding: 15px; margin: 15px 0; display: flex; align-items: center; justify-content: space-between;
+        }
+        .date-node { display: flex; flex-direction: column; }
+        .date-label { font-size: 0.6rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 2px; }
+        .date-value { font-size: 1rem; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+        
+        .price-display { font-size: 2.2rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        .action-zone { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+        
+        .btn-main {
+            background: var(--primary);
+            color: white; border: none; padding: 15px; border-radius: 15px;
+            font-weight: 700; transition: all 0.3s ease; text-transform: uppercase; font-size: 0.85rem;
+            text-decoration: none; text-align: center;
+        }
+        .btn-main:hover { background: var(--primary-dark); transform: translateY(-2px); color: white; }
+        .btn-main.disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+
+        .btn-itinerary {
+            background: white; color: #475569; border: 2px solid #e2e8f0; padding: 12px;
+            border-radius: 15px; font-weight: 700; font-size: 0.8rem; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+        }
+        .btn-itinerary:hover { border-color: var(--primary); color: var(--primary); background: #f0fdfa; }
+
+        /* Ensure stat boxes stretch to same height */
+        .stat-mini { 
+            padding: 12px; 
+            border: 1px solid #f1f5f9; 
+            border-radius: 15px; 
+            background: #fff; 
+            height: 100%; /* Ensures all 3 boxes are same height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @media (max-width: 992px) {
+            body, html { overflow: auto; height: auto; }
+            .main-container { flex-direction: column; height: auto; }
+            .visual-frame { height: 300px; flex: none; }
+            .details-frame { height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="main-container">
+    
+    <div class="visual-frame" th:classappend="${cruise.status != 'AVAILABLE' ? 'sold-out' : ''}">
+        <div th:if="${cruise.status != 'AVAILABLE'}" class="sold-out-badge-large">SOLD OUT</div>
+        
+        <img class="main-img" 
+             th:src="@{${cruise.imageUrl != null && !#strings.isEmpty(cruise.imageUrl) ? cruise.imageUrl : 'https://placehold.co/1200x800?text=Seaway+Voyage'}}" 
+             alt="Cruise View"
+             onerror="this.onerror=null; this.src='https://placehold.co/1200x800?text=Image+Unavailable';">
+        
+        <div class="image-overlay">
+            <h1 class="display-4 fw-bold mb-0" th:text="${cruise.name}">Vessel Name</h1>
+            <p class="lead opacity-75 mb-0">
+                <i class="bi bi-geo-alt-fill me-2 text-info"></i>Sailing from <span th:text="${cruise.startPoint}">Port</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="details-frame">
+        <div class="top-section">
+            
+            <div class="card-nav">
+                <a th:href="@{/packages/list}" class="text-decoration-none text-muted small fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> BACK TO LIST
+                </a>
+
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <div th:if="${session.role == 'ADMIN'}" class="d-flex gap-2 me-2 border-end pe-2">
+                        <a th:href="@{/packages/edit/{id}(id=${cruise.id})}" class="admin-btn-circle" title="Edit">
+                            <i class="bi bi-pencil-fill"></i>
+                        </a>
+                        <a th:href="@{/packages/delete/{id}(id=${cruise.id})}" class="admin-btn-circle admin-btn-delete" 
+                           title="Delete" onclick="return confirm('Delete this package?');">
+                            <i class="bi bi-trash-fill"></i>
+                        </a>
+                    </div>
+                    <span class="badge-voyage">ELITE VOYAGE</span>
+                </div>
+            </div>
+
+            <h4 class="fw-bold mb-3 mt-2">Voyage Highlights</h4>
+            <p class="text-muted small mb-4" style="line-height: 1.6;" th:text="${cruise.description}">
+                Description loading...
+            </p>
+
+            <div class="date-strip">
+                <div class="date-node">
+                    <span class="date-label">CHECK-IN</span>
+                    <span class="date-value text-primary" 
+                          th:text="${cruise.startDate != null ? #temporals.format(cruise.startDate, 'MMM dd, yyyy') : 'TBA'}">Jan 12</span>
+                </div>
+                <div class="text-muted opacity-25"><i class="bi bi-arrow-right"></i></div>
+                <div class="date-node text-end">
+                    <span class="date-label">CHECK-OUT</span>
+                    <span class="date-value text-primary" 
+                          th:text="${cruise.endDate != null ? #temporals.format(cruise.endDate, 'MMM dd, yyyy') : 'TBA'}">Jan 17</span>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-4">
+                    <div class="stat-mini">
+                        <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">DURATION</small>
+                        <span class="fw-bold small text-dark">
+                            <i class="bi bi-moon-stars me-1 text-primary"></i>
+                            <span th:text="${cruise.duration}">5</span> Nights
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="stat-mini">
+                        <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">DEPARTING</small>
+                        <span class="fw-bold small text-dark lh-sm text-wrap">
+                            <i class="bi bi-geo-alt-fill me-1 text-primary"></i>
+                            <span th:text="${cruise.startPoint}">Start Point</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="stat-mini">
+                        <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">ARRIVING</small>
+                        <span class="fw-bold small text-dark lh-sm text-wrap">
+                            <i class="bi bi-flag-fill me-1 text-primary"></i>
+                            <span th:text="${cruise.destination}">End Point</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-zone">
+            <div class="d-flex justify-content-between align-items-end mb-2">
+                <div>
+                    <small class="text-muted fw-bold" style="font-size: 0.6rem;">STARTS FROM</small>
+                    <div class="price-display">
+                        ₹<span th:text="${#numbers.formatDecimal(cruise.price, 0, 'COMMA', 0, 'POINT')}">55,000</span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span th:if="${cruise.status == 'AVAILABLE'}" class="badge bg-success-subtle text-success small border border-success-subtle">AVAILABLE</span>
+                    <span th:if="${cruise.status != 'AVAILABLE'}" class="badge bg-secondary-subtle text-secondary small border">SOLD OUT</span>
+                </div>
+            </div>
+
+            <div th:if="${param.hideBookBtn == null}">
+                <a th:if="${cruise.status == 'AVAILABLE'}"
+                   th:href="@{/reservations/book(cruiseId=${cruise.id})}"
+                   class="btn-main d-block shadow-sm">
+                    Reserve My Suite
+                </a>
+
+                <button th:if="${cruise.status != 'AVAILABLE'}"
+                        class="btn-main d-block disabled border-0 w-100" disabled>
+                    Sold Out
+                </button>
+            </div>
+            
+            <a th:href="@{'/itineraries/list/' + ${cruise.id}}" class="btn-itinerary shadow-sm">
+                <i class="bi bi-map-fill"></i> VIEW ITINERARY
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
