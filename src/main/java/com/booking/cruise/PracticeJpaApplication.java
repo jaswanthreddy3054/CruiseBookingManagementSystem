@@ -13,7 +13,7 @@ public class PracticeJpaApplication {
 	
 	}
 	
-	// This tells Spring how to create the BCrypt object
+	// This tells Spring how to create the BCrypt object 
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
