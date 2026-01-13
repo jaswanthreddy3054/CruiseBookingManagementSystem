@@ -1,15 +1,21 @@
 package com.booking.cruise.controller;
  
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes; // <-- NECESSARY IMPORT
+
 import com.booking.cruise.dto.RegisterUserDto;
 import com.booking.cruise.entity.User;
 import com.booking.cruise.repository.UserRepository;
 import com.booking.cruise.service.AuthService;
+
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes; // <-- NECESSARY IMPORT
+import jakarta.validation.Valid;
  
 @Controller
 public class AuthController {
@@ -56,7 +62,7 @@ public class AuthController {
     }
  
     @PostMapping("/register")
-    public String registerUser(@ModelAttribute("user") RegisterUserDto dto,
+    public String registerUser(@Valid @ModelAttribute("user") RegisterUserDto dto,
                                @RequestParam String confirmPassword, // Capture confirmPassword from the form
                                RedirectAttributes redirectAttributes) {
  
@@ -111,22 +117,7 @@ public class AuthController {
         return "redirect:/login?logout=true";
     }
     
-    
-//    @GetMapping("/privacy")
-//    public String showPrivacyPage() {
-//        return "privacy"; // Requires privacy.html
-//    }
-//    
-//    
-//    @GetMapping("/terms")
-//   public String showTermsPage() {
-//    
-//          // You must have a file named 'terms.html' in your templates folder
-//    //
-//      return "terms";
-//    //
-//  }
-    
+   
     
  // --- PROFILE UPDATE LOGIC ---
 
