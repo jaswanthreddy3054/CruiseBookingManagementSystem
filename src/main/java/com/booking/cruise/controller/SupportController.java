@@ -1,4 +1,4 @@
-package com.booking.cruise.controller;
+ package com.booking.cruise.controller;
 
 import java.util.List;
 

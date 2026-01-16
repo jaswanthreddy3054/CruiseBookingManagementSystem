@@ -14,6 +14,7 @@ import com.booking.cruise.entity.User;
 import com.booking.cruise.repository.UserRepository;
 import com.booking.cruise.service.AuthService;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
  
@@ -40,12 +41,8 @@ public class AuthController {
             session.setAttribute("user", username);
             session.setAttribute("role", role.toUpperCase()); // Normalize role
             
-            // Redirect based on Role
-            if ("ADMIN".equalsIgnoreCase(role)) {
-                return "redirect:/";
-            } else {
-                return "redirect:/";
-            }
+            return "redirect:/";
+            
         }
         return "redirect:/login?error=true";
     }
@@ -98,25 +95,55 @@ public class AuthController {
  
     // --- OTHER METHODS ---
  
+//    @GetMapping("/profile")
+//    public String profile(HttpSession session, Model model) {
+//        String username = (String) session.getAttribute("user");
+//        if (username == null) return "redirect:/login";
+//        
+//       
+//        User user = userRepository.findByUsername(username)
+//            .orElseThrow(() -> new RuntimeException("User not found in session"));
+//        
+//        model.addAttribute("user", user);
+//        return "profile";
+//    }
+// 
+//    @PostMapping("/logout")
+//    public String logout(HttpSession session) {
+//        session.invalidate();
+//        return "redirect:/login?logout=true";
+//    }
+    
+    
     @GetMapping("/profile")
-    public String profile(HttpSession session, Model model) {
+    public String profile(HttpSession session, Model model, HttpServletResponse response) {
+        // 1. Security Check: If no session, go to login
         String username = (String) session.getAttribute("user");
         if (username == null) return "redirect:/login";
-        
-        // Note: I'm assuming UserRepository returns an Optional<User>
+
+        // 2. CACHE KILLER: Tell browser NOT to save this page in its history
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1
+        response.setHeader("Pragma", "no-cache"); // HTTP 1.0
+        response.setHeader("Expires", "0"); // Proxies
+
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new RuntimeException("User not found in session"));
         
         model.addAttribute("user", user);
         return "profile";
     }
- 
+
     @GetMapping("/logout")
-    public String logout(HttpSession session) {
+    public String logout(HttpSession session, HttpServletResponse response) {
         session.invalidate();
+        // Set headers to clear cache
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Expires", "0");
+        
+        // Redirecting back to the GetMapping above
         return "redirect:/login?logout=true";
     }
-    
    
     
  // --- PROFILE UPDATE LOGIC ---

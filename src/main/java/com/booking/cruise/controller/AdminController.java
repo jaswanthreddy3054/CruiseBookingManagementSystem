@@ -43,7 +43,7 @@ public class AdminController {
             @RequestParam(required = false) ReservationStatus filterStatus,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            // CHANGED: Default sort is now by ID (stable), not Status
+            // CHANGED: Default sort is now by ID (stable)
             @RequestParam(defaultValue = "reservationId") String sortField,
             // CHANGED: Default is descending (newest first)
             @RequestParam(defaultValue = "desc") String sortDir,  
@@ -51,7 +51,7 @@ public class AdminController {
             Model model) {
  
         if (!isAdmin(session)) return "redirect:/login?error=unauthorized";
- 
+             
         try {
             // 1. Setup Sorting
             Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.ASC.name())

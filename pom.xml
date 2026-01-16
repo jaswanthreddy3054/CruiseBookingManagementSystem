@@ -9,22 +9,14 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	
-	<!-- 
 	
-	<groupId>com.example</groupId>
-	<artifactId>practiceJPA</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<packaging>war</packaging>
-	<name>practiceJPA</name>
-	<description>Demo project for Spring Boot</description>
-	-->
 	
 	<groupId>com.booking.cruise</groupId>
-<artifactId>sea-project</artifactId>
-<version>1.0.0</version>
-<packaging>war</packaging>
-<name>SeaRoute Cruise Management</name>
-<description>Enterprise Cruise Booking System</description>
+    <artifactId>sea-project</artifactId>
+    <version>1.0.0</version>
+    <packaging>war</packaging>
+    <name>SeaRoute Cruise Management</name>
+    <description>Enterprise Cruise Booking System</description>
 	
 	<url/>
 	<licenses>
@@ -72,16 +64,8 @@
 			<artifactId>spring-boot-starter-tomcat</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-thymeleaf-test</artifactId>
-			<scope>test</scope>
-		</dependency>
+		
+		
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -104,7 +88,7 @@
     <dependency>
     <groupId>org.springframework.security</groupId>
     <artifactId>spring-security-crypto</artifactId>
-</dependency>
+    </dependency>
     
     
     

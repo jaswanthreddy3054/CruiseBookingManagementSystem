@@ -110,36 +110,21 @@ public class CruiseController {
 			return "redirect:/login";
 
 		try {
-
 			// --- FIX START: Set Default Status if Missing ---
-
 			// If the form didn't send a status (which happens on "Create New"), default to
 			// AVAILABLE
-
 			if (cruise.getStatus() == null || cruise.getStatus().isEmpty()) {
-
 				cruise.setStatus("AVAILABLE");
-
 			}
-
 			// --- FIX END ---
-
 			// 2. Save Logic
-
 			cruiseService.saveCruiseWithImage(cruise);
-
 			// 3. Success Response
-
 			redirectAttributes.addFlashAttribute("success", "Package created successfully!");
-
 			return "redirect:/packages/list";
-
 		} catch (Exception e) {
-
 			// 4. Error Handling
-
 			model.addAttribute("error", "Error: " + e.getMessage());
-
 			return "add-package";
 
 		}
