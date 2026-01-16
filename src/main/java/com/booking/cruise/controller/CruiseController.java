@@ -60,14 +60,12 @@ public class CruiseController {
 
 	@GetMapping("/packages/search")
 	public String searchPackages(@RequestParam(required = false) String keyword,
-			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 			@RequestParam(required = false) String duration, Model model) {
 		List<CruisePackage> allCruises = cruiseService.getAllPackagesSorted("newest");
 		List<CruisePackage> filtered = allCruises.stream()
 				.filter(c -> keyword == null || keyword.isEmpty()
 						|| c.getDestination().toLowerCase().contains(keyword.toLowerCase())
 						|| c.getName().toLowerCase().contains(keyword.toLowerCase()))
-				.filter(c -> date == null || (c.getStartDate() != null && !c.getStartDate().isBefore(date)))
 				.collect(Collectors.toList());
 
 		if (duration != null && !duration.isEmpty()) {

@@ -1,4 +1,4 @@
- package com.booking.cruise.controller;
+package com.booking.cruise.controller;
 
 import java.util.List;
 
@@ -79,8 +79,13 @@ public class SupportController {
 
         String username = (String) session.getAttribute("user");
 
-        User user = userRepository.findByUsername(username).orElseThrow();
+        User user = userRepository.findByUsername(username).orElse(null);
 
+        // 2. If user is not present, redirect to register
+        if (user == null) {
+            return "redirect:/register";
+        }
+        
         SupportTicket ticket = new SupportTicket();
 
         ticket.setUser(user);
@@ -103,7 +108,7 @@ public class SupportController {
 
     }
 
-    // --- ADMIN: View All Tickets (Updated for Pagination & Sorting) ---
+    // --- ADMIN: View All Tickets ( With Pagination & Sorting) ---
 
     @GetMapping("/admin/support/list")
 
@@ -151,7 +156,7 @@ public class SupportController {
 
         model.addAttribute("reverseSortDir", sortDir.equals("asc") ? "desc" : "asc");
 
-        return "admin-support-list"; // This matches your HTML filename
+        return "admin-support-list"; 
 
     }
  
@@ -163,13 +168,18 @@ public class SupportController {
 
     public String updateStatus(@RequestParam Long ticketId, @RequestParam String status) {
 
-        SupportTicket ticket = ticketRepository.findById(ticketId).orElseThrow();
+        SupportTicket ticket = ticketRepository.findById(ticketId).orElse(null);
 
-        ticket.setStatus(status); 
+        if(ticket != null) {
+        	
+        	ticket.setStatus(status); 
 
-        ticketRepository.save(ticket);
+            ticketRepository.save(ticket);
 
-        return "redirect:/admin/support/list?updated=true";
+            return "redirect:/admin/support/list?updated=true";
+            
+        }
+         return "redirect:/admin/support/list";
 
     }
 
@@ -183,8 +193,10 @@ public class SupportController {
 
         if (username == null) return "redirect:/login";
 
-        User user = userRepository.findByUsername(username).orElseThrow();
+        User user = userRepository.findByUsername(username).orElse(null);
 
+        if (user == null) return "redirect:/register";
+        
         model.addAttribute("myTickets", ticketRepository.findByUser(user));
 
         return "user-support-tab";

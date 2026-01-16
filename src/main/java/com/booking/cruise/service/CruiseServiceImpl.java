@@ -24,7 +24,7 @@ public class CruiseServiceImpl implements CruiseService {
     @Override
     public CruisePackage getCruiseById(int id) {
         return cruiseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cruise not found: " + id));
+                .orElse(null);
     }
 
     @Override
@@ -74,20 +74,6 @@ public class CruiseServiceImpl implements CruiseService {
         cruiseRepository.save(cruise);
     }
 
-//    @Override
-//    public void updateCruiseOnly(CruisePackage cruise) {
-//        cruiseRepository.save(cruise);
-//    }
-
-    
- // Inside your Service
-//    public void updateCruiseOnly(CruisePackage cruise) {
-//        // Fetch existing data to keep the image URL
-//        CruisePackage existing = cruiseRepository.findById(cruise.getId()).get();
-//        cruise.setImageUrl(existing.getImageUrl()); 
-//        cruiseRepository.save(cruise);
-//    }
-    
     
     @Override
     public void updateCruiseOnly(CruisePackage cruise) {
